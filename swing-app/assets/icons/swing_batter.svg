@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- head -->
+    <circle cx="18" cy="12" r="4" fill="#000" />
+    <!-- torso -->
+    <path d="M18 16 L18 28 L24 34" stroke="#000" />
+    <!-- legs -->
+    <path d="M12 44 L20 36" stroke="#000" />
+    <!-- arms + bat (swinging to the right) -->
+    <path d="M18 20 L30 18 L44 12" stroke="#000" />
+    <!-- bat extension -->
+    <path d="M44 12 L52 8" stroke="#000" />
+  </g>
+</svg>

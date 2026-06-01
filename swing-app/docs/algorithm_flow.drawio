@@ -1,0 +1,467 @@
+﻿<mxfile host="65bd71144e">
+    <diagram id="algorithm_flow" name="Premo アルゴリズム処理フロー">
+        <mxGraphModel dx="563" dy="779" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2100" pageHeight="780" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="Premo センサデータ処理　アルゴリズムフロー（左→右）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="20" width="1980" height="45" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw1" value="① データ入力" style="swimlane;startSize=34;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="80" width="250" height="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw1_a" value="&lt;b&gt;センサ生データ（JSON）&lt;/b&gt;&lt;br/&gt;加速度: ax / ay / az_mg&lt;br/&gt;ジャイロ: gx / gy / gz_dps&lt;br/&gt;磁気: mx / my / mz_ut&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;※ 記録のみ・現状アルゴリズム未使用&lt;/font&gt;&lt;br/&gt;960 Hz ／ 記録: ~1,200 ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw1" vertex="1">
+                    <mxGeometry x="10" y="44" width="230" height="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw1_b" value="&lt;b&gt;加速度ソース選択&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;accel_source.py&lt;/font&gt;&lt;br/&gt;hi_mg → lo_mg → legacy_mg の優先順&lt;br/&gt;→ ax / ay / az_mg に統一して後段へ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ff;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw1" vertex="1">
+                    <mxGeometry x="10" y="159" width="230" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw2" value="② 信号前処理" style="swimlane;startSize=34;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="330" y="80" width="250" height="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw2_a" value="&lt;b&gt;Hampel デグリッチ&lt;/b&gt;&lt;br/&gt;窓 5 サンプル、σ = 6.0&lt;br/&gt;→ インパルスノイズを除去" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5fff5;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw2" vertex="1">
+                    <mxGeometry x="10" y="44" width="230" height="66" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw2_b" value="&lt;b&gt;ゼロ位相 LPF&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;preprocess.py&lt;/font&gt;&lt;br/&gt;Butterworth 2 次 filtfilt&lt;br/&gt;加速度 120 Hz ／ ジャイロ 90 Hz" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5fff5;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw2" vertex="1">
+                    <mxGeometry x="10" y="120" width="230" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw2_c" value="&lt;b&gt;品質フラグ記録&lt;/b&gt;&lt;br/&gt;deglitch / near_full_scale 件数を記録" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5fff5;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw2" vertex="1">
+                    <mxGeometry x="10" y="205" width="230" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw2_ab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw2" source="sw2_a" target="sw2_b" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw2_bc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw2" source="sw2_b" target="sw2_c" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw3" value="③ フェーズ検出" style="swimlane;startSize=34;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="600" y="80" width="260" height="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw3_a" value="&lt;b&gt;impact_idx の確定&lt;/b&gt;&lt;br/&gt;= 960 固定（1.0 s × 960 Hz）&lt;br/&gt;ファームウェア仕様" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde0;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw3" vertex="1">
+                    <mxGeometry x="10" y="44" width="240" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw3_b" value="&lt;b&gt;静止区間検出&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;phase_detection.py&lt;/font&gt;&lt;br/&gt;先頭 0.5 s を 50 サンプル窓でスキャン&lt;br/&gt;スコア = gyro_RMS&lt;br/&gt;　　　 + 400 × 方向ばらつき&lt;br/&gt;　　　 + 200 × norm_CV&lt;br/&gt;→ 最小スコア位置を stationary_idx" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde0;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw3" vertex="1">
+                    <mxGeometry x="10" y="116" width="240" height="112" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw3_c" value="&lt;b&gt;静止信頼度算出&lt;/b&gt;&lt;br/&gt;gyro / dir / norm の加重平均&lt;br/&gt;→ stationary_confidence [0, 1]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde0;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw3" vertex="1">
+                    <mxGeometry x="10" y="238" width="240" height="64" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw3_ab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw3" source="sw3_a" target="sw3_b" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw3_bc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw3" source="sw3_b" target="sw3_c" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw4" value="④ 姿勢推定" style="swimlane;startSize=34;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="880" y="80" width="280" height="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw4_a" value="&lt;b&gt;重力・バイアス推定&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;orientation.py&lt;/font&gt;&lt;br/&gt;静止区間の Trimmed Mean（10–90 %ile）&lt;br/&gt;→ g_sensor（重力方向）&lt;br/&gt;→ gyro_bias（ゼロ点補正値）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e6;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw4" vertex="1">
+                    <mxGeometry x="10" y="44" width="260" height="82" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw4_b" value="&lt;b&gt;初期回転行列 R0 の生成&lt;/b&gt;&lt;br/&gt;g_sensor → 世界 Z 軸への最小回転（Rodrigues）&lt;br/&gt;roll / pitch: 重力基準　／　yaw = 0 固定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e6;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw4" vertex="1">
+                    <mxGeometry x="10" y="136" width="260" height="68" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw4_c" value="&lt;b&gt;姿勢積分 → R_series&lt;/b&gt;&lt;br/&gt;dR = Rodrigues( ω × dt )&lt;br/&gt;R[t] = R[t−1] @ dR&lt;br/&gt;→ R_series (n × 3 × 3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e6;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw4" vertex="1">
+                    <mxGeometry x="10" y="214" width="260" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw4_d" value="&lt;b&gt;重力除去加速度&lt;/b&gt;&lt;br/&gt;a_world = R[t] @ a_local&lt;br/&gt;a_eff = a_world − [0, 0, g]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e6;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw4" vertex="1">
+                    <mxGeometry x="10" y="299" width="260" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw4_ab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw4" source="sw4_a" target="sw4_b" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw4_bc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw4" source="sw4_b" target="sw4_c" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw4_cd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw4" source="sw4_c" target="sw4_d" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw5" value="⑤ 速度推定" style="swimlane;startSize=34;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="1180" y="80" width="260" height="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw5_a" value="&lt;b&gt;台形積分 → Vg / Xg&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;velocity.py&lt;/font&gt;&lt;br/&gt;初速 = 0（stationary_idx 基準）&lt;br/&gt;V[t] = V[t−1] + a_eff × dt&lt;br/&gt;→ グリップ速度 Vg [m/s]&lt;br/&gt;→ 変位 Xg [m]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff0f0;strokeColor=#b85450;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw5" vertex="1">
+                    <mxGeometry x="10" y="44" width="240" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw5_b" value="&lt;b&gt;剛体運動学&lt;/b&gt;&lt;br/&gt;v_point = v_grip + ω × r&lt;br/&gt;board: r = [0.16, 0.115, 0] m&lt;br/&gt;→ board_speed 時系列 [m/s]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff0f0;strokeColor=#b85450;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw5" vertex="1">
+                    <mxGeometry x="10" y="154" width="240" height="78" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw5_ab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw5" source="sw5_a" target="sw5_b" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw6" value="⑥ スイング指標算出" style="swimlane;startSize=34;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="1460" y="80" width="280" height="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw6_a" value="&lt;b&gt;座標整合 → ヘッド変位・速度&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;swing_metrics.py&lt;/font&gt;&lt;br/&gt;M 行列: 飛球方向 → X 軸整合&lt;br/&gt;Xt = Xg + R @ [0, 0, 0.84 m]&lt;br/&gt;Vt: 5 点ステンシル微分 dXt/dt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f0fa;strokeColor=#9673a6;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw6" vertex="1">
+                    <mxGeometry x="10" y="44" width="260" height="92" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw6_b" value="&lt;b&gt;算出される指標&lt;/b&gt;&lt;br/&gt;V [km/h]　ヘッドスピード&lt;br/&gt;T [s]　スイング時間&lt;br/&gt;Roll [rev/s]　Upper [°]　打ち上げ角&lt;br/&gt;Bat_Angle [°]　ヘッドたれ角&lt;br/&gt;ROR [m]　回転半径&lt;br/&gt;F　インパクト強度　　maxV [km/h]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f0fa;strokeColor=#9673a6;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw6" vertex="1">
+                    <mxGeometry x="10" y="146" width="260" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw6_ab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw6" source="sw6_a" target="sw6_b" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw7" value="⑦ 出力・表示" style="swimlane;startSize=34;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="1760" y="80" width="240" height="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw7_a" value="&lt;b&gt;Streamlit UI&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;app.py / charts.py&lt;/font&gt;&lt;br/&gt;指標サマリ・速度時系列&lt;br/&gt;3D 軌跡・フェーズチャート（Plotly）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f8ff;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw7" vertex="1">
+                    <mxGeometry x="10" y="44" width="220" height="78" as="geometry"/>
+                </mxCell>
+                <mxCell id="sw7_b" value="&lt;b&gt;エクスポート&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;exporter.py&lt;/font&gt;&lt;br/&gt;CSV / JSON → data/swings/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f8ff;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=middle;" parent="sw7" vertex="1">
+                    <mxGeometry x="10" y="132" width="220" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sw7_ab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="sw7" source="sw7_a" target="sw7_b" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="sw1" target="sw2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="sw2" target="sw3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="sw3" target="sw4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="sw4" target="sw5" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="sw5" target="sw6" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="sw6" target="sw7" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="note1" value="&lt;b&gt;⚠ yaw 初期値が 0 固定&lt;/b&gt;&lt;br/&gt;磁気センサは記録あるが未使用&lt;br/&gt;→ Mahony / Madgwick 等による&lt;br/&gt;　センサフュージョンが改善候補" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;size=18;align=left;spacingLeft=8;spacingTop=4;" parent="1" vertex="1">
+                    <mxGeometry x="880" y="546" width="280" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="note2" value="&lt;b&gt;⚠ 積分ドリフト&lt;/b&gt;&lt;br/&gt;加速度 2 重積分で変位ドリフトが蓄積&lt;br/&gt;→ hpf_velocity.py の HPF 法が&lt;br/&gt;　代替候補（ドリフト低減）" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;size=18;align=left;spacingLeft=8;spacingTop=4;" parent="1" vertex="1">
+                    <mxGeometry x="1180" y="546" width="260" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="note3" value="&lt;b&gt;⚠ ヘッド速度の算出方法&lt;/b&gt;&lt;br/&gt;変位 → 5 点ステンシル微分を採用&lt;br/&gt;直接積分との誤差比較が未実施&lt;br/&gt;→ 精度検証が必要" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;size=18;align=left;spacingLeft=8;spacingTop=4;" parent="1" vertex="1">
+                    <mxGeometry x="1460" y="546" width="275" height="96" as="geometry"/>
+                </mxCell>
+                <mxCell id="note4" value="&lt;b&gt;⚠ バット長が固定値&lt;/b&gt;&lt;br/&gt;bat_length_m = 0.84 m がハードコード&lt;br/&gt;→ ユーザー設定化が必要" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;size=18;align=left;spacingLeft=8;spacingTop=4;" parent="1" vertex="1">
+                    <mxGeometry x="1460" y="658" width="275" height="82" as="geometry"/>
+                </mxCell>
+                <mxCell id="en1" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=none;rounded=0;strokeColor=#d79b00;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="sw4" target="note1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="en2" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=none;rounded=0;strokeColor=#b85450;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="sw5" target="note2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="en3" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=none;rounded=0;strokeColor=#9673a6;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="sw6" target="note3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="en4" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=none;rounded=0;strokeColor=#9673a6;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="sw6" target="note4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="dev_roadmap" name="アルゴリズム開発ロードマップ">
+        <mxGraphModel dx="1181" dy="779" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1500" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="r_title" value="地磁気補助型IMUスイング解析アルゴリズム　開発ロードマップ" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="1520" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_start" value="&lt;b&gt;スタート&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#ffffff;fontSize=13;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="355" y="70" width="180" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_s0" value="&lt;b&gt;Step 0　✓ 完了&lt;/b&gt;&lt;br/&gt;現状基盤の整理&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;処理順序・指標定義・9軸差し込み場所の検討&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;spacingLeft=10;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="150" width="280" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_s1" value="&lt;b&gt;Step 1　✓ 完了&lt;/b&gt;&lt;br/&gt;IMU-only Baseline 固定&lt;br/&gt;acc + gyro のみで全指標を安定出力&lt;br/&gt;同じログ → 同じ結果を保証&lt;br/&gt;&lt;b&gt;&lt;font color=&quot;#0050aa&quot;&gt;▶ Layer 1 完成&lt;/font&gt;&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=10;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="255" width="280" height="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_s2" value="&lt;b&gt;Step 2&lt;/b&gt;&lt;br/&gt;地磁気品質判定の実装&lt;br/&gt;mag_norm / heading_raw を計算&lt;br/&gt;更新 / 範囲 / ノルム / 連続性 を判定&lt;br/&gt;→ good / medium / bad に分類" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=10;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="380" width="280" height="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_s3" value="&lt;b&gt;Step 3&lt;/b&gt;&lt;br/&gt;地磁気の可視化・分析&lt;br/&gt;計算結果にはまだ未反映&lt;br/&gt;mag 波形とスイングイベントをオーバーレイ&lt;br/&gt;→ 使える / 使えない区間を特定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=10;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="505" width="280" height="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_s4" value="&lt;b&gt;Step 4&lt;/b&gt;&lt;br/&gt;9軸姿勢推定を並列計算&lt;br/&gt;Mahony / Madgwick 等を試す&lt;br/&gt;高速区間: mag ゲイン低下&lt;br/&gt;インパクト近傍: mag 補正 OFF&lt;br/&gt;既存指標にはまだ未反映" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=10;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="630" width="280" height="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_s5" value="&lt;b&gt;Step 5&lt;/b&gt;&lt;br/&gt;9軸 / 6軸 / gyro主体 比較検証&lt;br/&gt;① gyro-only　② gyro+acc&lt;br/&gt;③ gyro+acc+mag　④ +品質制御&lt;br/&gt;yaw安定性・再現性・fallback条件を決定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=10;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="765" width="280" height="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_dec" value="9軸の優位性が&lt;br/&gt;確認できたか？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="355" y="890" width="200" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_s6" value="&lt;b&gt;Step 6&lt;/b&gt;&lt;br/&gt;初期姿勢・初期heading 補正&lt;br/&gt;低速区間の acc → 重力方向推定&lt;br/&gt;低速区間の mag → 初期heading 推定&lt;br/&gt;mag bad 時は IMU-only へ退避&lt;br/&gt;&lt;b&gt;&lt;font color=&quot;#005500&quot;&gt;▶ Layer 2 部分実装&lt;/font&gt;&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=10;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="1020" width="280" height="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_s7" value="&lt;b&gt;Step 7&lt;/b&gt;&lt;br/&gt;方向系指標への展開&lt;br/&gt;インパクト時heading / heading変化量&lt;br/&gt;スイング方向 / heading 再現性&lt;br/&gt;全指標に品質ステータスを付与&lt;br/&gt;&lt;b&gt;&lt;font color=&quot;#885500&quot;&gt;▶ Layer 3 実装&lt;/font&gt;&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=10;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="1160" width="280" height="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_end" value="&lt;b&gt;目標達成&lt;/b&gt;&lt;br/&gt;適応型9軸フュージョン + IMU fallback" style="ellipse;whiteSpace=wrap;html=1;fillColor=#007700;strokeColor=#005500;fontColor=#ffffff;fontSize=12;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="335" y="1300" width="240" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_fallback" value="&lt;b&gt;IMU-only を維持&lt;/b&gt;&lt;br/&gt;Layer 1 のみで運用&lt;br/&gt;mag 品質不良 / 環境影響大 の場合に退避" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;spacingLeft=10;verticalAlign=middle;strokeWidth=2;dashed=1;" parent="1" vertex="1">
+                    <mxGeometry x="650" y="895" width="220" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_start" target="r_s0" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_s0" target="r_s1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_s1" target="r_s2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_s2" target="r_s3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_s3" target="r_s4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_s4" target="r_s5" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_s5" target="r_dec" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e_yes" value="YES" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#007700;fontColor=#007700;fontStyle=1;fontSize=12;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="r_dec" target="r_s6" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e_no" value="NO" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#b85450;fontColor=#b85450;fontStyle=1;fontSize=12;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="r_dec" target="r_fallback" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_s6" target="r_s7" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_s7" target="r_end" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_e_fb" value="Layer 1 指標は常に出力" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#b85450;fontColor=#b85450;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="r_fallback" target="r_end" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="760" y="1335"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_arch_title" value="&lt;b&gt;目標アーキテクチャ（3層構造）&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=13;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="150" width="380" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_layer3" value="&lt;b&gt;Layer 3: Mag Derived Metrics&lt;/b&gt;&lt;br/&gt;mag_quality = good のログのみ&lt;br/&gt;heading 系指標・スイング方向・再現性&lt;br/&gt;&lt;font color=&quot;#885500&quot;&gt;→ Step 7 で実装&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="185" width="360" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_layer2" value="&lt;b&gt;Layer 2: Mag Assist&lt;/b&gt;&lt;br/&gt;mag_quality = good / medium のとき&lt;br/&gt;初期heading・初期姿勢・yaw ドリフト抑制&lt;br/&gt;&lt;font color=&quot;#005500&quot;&gt;→ Step 6 で実装&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="280" width="360" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_layer1" value="&lt;b&gt;Layer 1: Core Algorithm（IMU-only）&lt;/b&gt;&lt;br/&gt;常に出力する基盤 / mag 状態に依存しない&lt;br/&gt;t_start, t_imp, V_head, omega, swing_time…&lt;br/&gt;&lt;font color=&quot;#0050aa&quot;&gt;→ Step 1 で完成（済）&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="375" width="360" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_el32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_layer3" target="r_layer2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_el21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="r_layer2" target="r_layer1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_rules_title" value="&lt;b&gt;開発大原則&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=13;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="480" width="380" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_rule1" value="&lt;b&gt;① 一度に複数の大きな変更をしない&lt;/b&gt;&lt;br/&gt;必ず 1 Step ずつ変更・検証してから次へ進む" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffcccc;strokeColor=#cc0000;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="515" width="360" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_rule2" value="&lt;b&gt;② 既存指標を壊さない&lt;/b&gt;&lt;br/&gt;Layer 1 指標は常に出力できる状態を維持する" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffcccc;strokeColor=#cc0000;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="580" width="360" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_rule3" value="&lt;b&gt;③ 地磁気由来の指標には品質ステータスを持たせる&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#007700&quot;&gt;valid&lt;/font&gt; ／ &lt;font color=&quot;#886600&quot;&gt;medium&lt;/font&gt; ／ &lt;font color=&quot;#cc0000&quot;&gt;bad&lt;/font&gt; ／ &lt;font color=&quot;#888888&quot;&gt;unavailable&lt;/font&gt; を必ず付与" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffcccc;strokeColor=#cc0000;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="645" width="360" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_mode_title" value="&lt;b&gt;退避モード設計&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=13;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="730" width="380" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_modeA" value="&lt;b&gt;Mode A: 9-axis&lt;/b&gt;&lt;br/&gt;mag good かつ非インパクト近傍&lt;br/&gt;gyro + acc + mag → heading 補正 / yaw 安定化" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="765" width="360" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_modeB" value="&lt;b&gt;Mode B: 6-axis&lt;/b&gt;&lt;br/&gt;mag medium / bad かつ acc 良好&lt;br/&gt;gyro + acc → 速度系指標 / roll・pitch 補助" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="840" width="360" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_modeC" value="&lt;b&gt;Mode C: gyro-dominant&lt;/b&gt;&lt;br/&gt;高速スイング中 / インパクト近傍&lt;br/&gt;主に gyro → 角速度ピーク / 相対ヘッドスピード" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="915" width="360" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_emAB" value="mag bad → fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#cc0000;fontColor=#cc0000;fontSize=9;" parent="1" source="r_modeA" target="r_modeB" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_emBC" value="acc 外乱 → fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#cc0000;fontColor=#cc0000;fontSize=9;" parent="1" source="r_modeB" target="r_modeC" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="ov_page" name="概要版フロー">
+        <mxGraphModel dx="908" dy="472" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="380" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="ov_title" value="Premo スイング解析　概要フロー（加速度・ジャイロ → スイング指標）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry y="15" width="1500" height="35" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_b1" value="&lt;b&gt;① センサ入力&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#444444&quot;&gt;accel_source.py&lt;/font&gt;&lt;br/&gt;加速度: ax/ay/az_mg&lt;br/&gt;ジャイロ: gx/gy/gz_dps&lt;br/&gt;磁気: mx/my/mz_ut&lt;br/&gt;&lt;font color=&quot;#888888&quot;&gt;※磁気は現状未解析（記録のみ）&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;加速度ソース選択&lt;br/&gt;hi → lo → legacy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=top;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="60" width="200" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_b2" value="&lt;b&gt;② 信号前処理&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#444444&quot;&gt;preprocess.py&lt;/font&gt;&lt;br/&gt;Hampel デグリッチ&lt;br/&gt;　窓5 / σ=6.0&lt;br/&gt;ゼロ位相 LPF (filtfilt)&lt;br/&gt;　加速度: 120 Hz&lt;br/&gt;　ジャイロ: 90 Hz&lt;br/&gt;品質フラグ記録" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=top;" parent="1" vertex="1">
+                    <mxGeometry x="260" y="60" width="200" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_b3" value="&lt;b&gt;③ フェーズ検出&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#444444&quot;&gt;phase_detection.py&lt;/font&gt;&lt;br/&gt;impact_idx = 960 固定&lt;br/&gt;（1.0 s × 960 Hz）&lt;br/&gt;&lt;br/&gt;静止区間スキャン&lt;br/&gt;　先頭 0.5 s / 50 s窓&lt;br/&gt;　stationary_idx 確定&lt;br/&gt;　信頼度 [0, 1] 算出" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=top;" parent="1" vertex="1">
+                    <mxGeometry x="480" y="60" width="200" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_b4" value="&lt;b&gt;④ 姿勢推定&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#444444&quot;&gt;orientation.py&lt;/font&gt;&lt;br/&gt;&lt;b&gt;Default モード:&lt;/b&gt;&lt;br/&gt;　回転行列（3×3）で積分&lt;br/&gt;　Rodrigues 公式&lt;br/&gt;　クォータニオン 未使用&lt;br/&gt;&lt;b&gt;swing_c モード:&lt;/b&gt;&lt;br/&gt;　クォータニオン [w,x,y,z]&lt;br/&gt;　q = qd⊗q (左乗)&lt;br/&gt;→ ZYX オイラー角 (°)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=top;" parent="1" vertex="1">
+                    <mxGeometry x="700" y="60" width="200" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_b5" value="&lt;b&gt;⑤ 速度・指標算出&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#444444&quot;&gt;velocity.py / swing_metrics.py&lt;/font&gt;&lt;br/&gt;台形積分 → Vg / Xg&lt;br/&gt;剛体運動学&lt;br/&gt;　v = v_grip + ω×r&lt;br/&gt;ヘッド変位 → 5点微分&lt;br/&gt;→ ヘッドスピード (km/h)&lt;br/&gt;T, Roll, Upper, ROR 等" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=top;" parent="1" vertex="1">
+                    <mxGeometry x="920" y="60" width="200" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_b6" value="&lt;b&gt;⑥ 表示・エクスポート&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#444444&quot;&gt;app.py / exporter.py&lt;/font&gt;&lt;br/&gt;Streamlit UI&lt;br/&gt;　指標サマリ&lt;br/&gt;　速度時系列 (Plotly)&lt;br/&gt;　3D 軌跡&lt;br/&gt;　フェーズチャート&lt;br/&gt;CSV / JSON エクスポート" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;spacingLeft=8;spacingTop=4;verticalAlign=top;" parent="1" vertex="1">
+                    <mxGeometry x="1140" y="60" width="200" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="ov_b1" target="ov_b2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="ov_b2" target="ov_b3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="ov_b3" target="ov_b4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="ov_b4" target="ov_b5" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="ov_b5" target="ov_b6" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_note" value="サンプリングレート: 960 Hz (IMU) ／ 50 Hz (磁気)　　データ長: ~1,200 ms" style="text;html=1;strokeColor=none;fillColor=#f5f5f5;align=center;verticalAlign=middle;fontSize=11;fontColor=#333333;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="288" width="1300" height="28" as="geometry"/>
+                </mxCell>
+                <mxCell id="ov_quat_note" value="&lt;b&gt;クォータニオン使用箇所:&lt;/b&gt;　④姿勢推定の &lt;b&gt;swing_c モードのみ&lt;/b&gt;。Default モードは回転行列（3×3）で完結しクォータニオンを一切使わない。" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;size=16;align=left;spacingLeft=8;" parent="1" vertex="1">
+                    <mxGeometry x="700" y="290" width="440" height="60" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="od_page" name="姿勢推定　詳細フロー">
+        <mxGraphModel dx="956" dy="563" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1280" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="od_title" value="姿勢推定　詳細フロー　（orientation.py: compute_orientation）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry y="15" width="1400" height="35" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_cmn_hdr" value="共通処理（両モード）" style="text;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;rounded=1;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="60" width="600" height="28" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_c1" value="&lt;b&gt;① 生データ読み込み・単位変換&lt;/b&gt;&lt;br/&gt;ax/ay/az_mg  × (9.81/1000) → m/s²&lt;br/&gt;gx/gy/gz_dps × (π/180)   → rad/s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="98" width="600" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_c2" value="&lt;b&gt;② 初期化窓の決定&lt;/b&gt;　（_init_window_bounds）&lt;br/&gt;stationary_idx 前後で 0.12〜0.24 s 幅を決定 → init_s0 … init_s1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="170" width="600" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_c3" value="&lt;b&gt;③ Trimmed Mean（10〜90 %ile）で安定推定&lt;/b&gt;　（_robust_vector_center）&lt;br/&gt;g_sensor  = 初期化窓内の加速度平均 → センサ座標での重力方向ベクトル&lt;br/&gt;gyro_bias = 初期化窓内のジャイロ平均 → センサゼロ点ドリフト" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="232" width="600" height="72" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_c4" value="&lt;b&gt;④ ジャイロバイアス補正&lt;/b&gt;&lt;br/&gt;gx/gy/gz = gx_raw/gy_raw/gz_raw  −  gyro_bias" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="314" width="600" height="48" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_branch" value="mode ==&lt;br/&gt;&#39;swing_c&#39; ？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="560" y="378" width="280" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_d_hdr" value="Default モード　（mode != &#39;swing_c&#39;）　回転行列ベース　クォータニオン 未使用" style="text;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;rounded=1;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="473" width="570" height="28" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_d1" value="&lt;b&gt;⑤-D  初期回転行列 R0 の生成&lt;/b&gt;　（_R0_from_gravity）&lt;br/&gt;g_hat = g_sensor / |g_sensor|&lt;br/&gt;axis  = g_hat × [0,0,1] / |…|&lt;br/&gt;angle = arccos( g_hat · [0,0,1] )&lt;br/&gt;K = _skew(axis)　（歪対称行列）&lt;br/&gt;R0 = I + sin(θ)·K + (1−cosθ)·K²　← &lt;b&gt;Rodrigues 公式&lt;/b&gt;&lt;br/&gt;→ roll/pitch: 重力基準で初期化 ／ &lt;b&gt;yaw = 0 固定&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f7ff;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="511" width="570" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_d2" value="&lt;b&gt;⑥-D  姿勢積分ループ（t = 0 … n）&lt;/b&gt;&lt;br/&gt;dR = _rodrigues_dR( ωx, ωy, ωz, dt )　← ローカル角速度で増分回転行列&lt;br/&gt;R[t] = R[t−1] @ dR　← &lt;b&gt;右乗&lt;/b&gt;（センサ座標系での回転を累積）&lt;br/&gt;→ R_series (n × 3×3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f7ff;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="631" width="570" height="82" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_d3" value="&lt;b&gt;⑦-D  ZYX オイラー角抽出&lt;/b&gt;　（_euler_from_R）&lt;br/&gt;pitch = atan2(−R[2,0], √(R[2,1]²+R[2,2]²))&lt;br/&gt;roll  = atan2(R[2,1], R[2,2])　　yaw = atan2(R[1,0], R[0,0])&lt;br/&gt;euler_delta = euler − euler[stat_idx]　（アドレス基準の相対角度）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f7ff;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="723" width="570" height="78" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_d4" value="&lt;b&gt;⑧-D  ヘッドオフセット計算&lt;/b&gt;&lt;br/&gt;H_local = [0, 0, −bat_length_m]　（グリップ→ヘッド方向）&lt;br/&gt;head_offset[t] = R[t] @ H_local" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f7ff;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="811" width="570" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_sc_hdr" value="swing_c モード　（mode == &#39;swing_c&#39;）　クォータニオンベース" style="text;html=1;strokeColor=#d79b00;fillColor=#ffe6cc;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;rounded=1;" parent="1" vertex="1">
+                    <mxGeometry x="810" y="473" width="570" height="28" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_sc1" value="&lt;b&gt;⑤-S  クォータニオン初期化&lt;/b&gt;&lt;br/&gt;q = [1, 0, 0, 0]　← 単位クォータニオン（回転なし = 恒等変換）&lt;br/&gt;※ 重力基準の R0 はここでは設定しない（後段の L 行列で補正）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8ee;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="810" y="511" width="570" height="68" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_sc2" value="&lt;b&gt;⑥-S  姿勢積分ループ（t = 1 … n）　クォータニオン積分&lt;/b&gt;&lt;br/&gt;prev_axis = R[t−1] @ ω_local[t−1] / |ω[t−1]|　← &lt;b&gt;グローバル角速度軸&lt;/b&gt;&lt;br/&gt;θ = |ω[t−1]| × dt&lt;br/&gt;qd = _quat_from_axis_angle( prev_axis, θ )&lt;br/&gt;q  = qd ⊗ q （&lt;b&gt;左乗&lt;/b&gt; = グローバル軸まわりの回転を先に適用）&lt;br/&gt;q  = _quat_normalize(q)&lt;br/&gt;R[t] = _quat_to_R(q)　← クォータニオン→回転行列変換&lt;br/&gt;グローバル角速度軸を更新: tmpW = R[t] @ ω_local[t] → 正規化" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8ee;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="810" y="589" width="570" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_sc3" value="&lt;b&gt;⑦-S  方向余弦行列 L の算出&lt;/b&gt;&lt;br/&gt;AXg[t] = R[t] @ a_local[t]　（グローバル加速度時系列）&lt;br/&gt;AXg[stat_idx] の方向から L (3×3) を構築&lt;br/&gt;→ グローバル座標を「重力 = +Z 方向」に整合させる変換行列" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8ee;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="810" y="739" width="570" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_sc4" value="&lt;b&gt;⑧-S  L による最終座標変換&lt;/b&gt;&lt;br/&gt;R_final[t] = L @ R[t]&lt;br/&gt;AX2[t]    = L @ AXg[t]　（重力整合済み加速度）&lt;br/&gt;HX2[t]    = L @ HXg[t]　（ヘッドオフセット）&lt;br/&gt;→ _euler_from_R(R_final) で ZYX オイラー角抽出" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8ee;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="810" y="824" width="570" height="85" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_out_hdr" value="共通出力（両モード同じ形式）" style="text;html=1;strokeColor=#82b366;fillColor=#d5e8d4;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;rounded=1;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="940" width="600" height="28" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_out" value="&lt;b&gt;戻り値（dict）&lt;/b&gt;&lt;br/&gt;euler_deg (n×3) [°]　　　roll / pitch / yaw&lt;br/&gt;euler_delta_deg (n×3)　　stationary_idx 基準の相対角度&lt;br/&gt;R_series (n×3×3)　　　　各時刻の回転行列（世界座標変換用）&lt;br/&gt;AA (n,) [m/s²]　　　　　加速度ノルム時系列&lt;br/&gt;g_sensor (3,) / g_norm / gyro_bias_dps / gyro_bias_rps / head_offset (n×3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="400" y="978" width="600" height="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_cmp_note" value="&lt;b&gt;両モードの比較&lt;/b&gt;&lt;br/&gt;初期姿勢: Default = 重力基準 R0 で開始 ／ swing_c = 単位行列スタート → 後で L 変換&lt;br/&gt;積分方式: Default = Rodrigues 右乗（ローカル軸） ／ swing_c = クォータニオン左乗（グローバル軸）&lt;br/&gt;出力形式: 同じ（euler_deg / R_series / head_offset）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde0;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="940" width="360" height="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_qfunc_note" value="&lt;b&gt;クォータニオン関数（swing_c のみ使用）&lt;/b&gt;&lt;br/&gt;_quat_mul(q1,q2)              Hamilton 積 q1⊗q2　形式: [w, x, y, z]&lt;br/&gt;_quat_normalize(q)             ノルムで正規化&lt;br/&gt;_quat_from_axis_angle(axis,θ)  軸角 → クォータニオン&lt;br/&gt;_quat_to_R(q)                  クォータニオン → 回転行列 (3×3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#888888;fontSize=11;align=left;spacingLeft=8;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1020" y="940" width="360" height="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_c1c2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_c1" target="od_c2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_c2c3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_c2" target="od_c3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_c3c4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_c3" target="od_c4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_c4br" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_c4" target="od_branch" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_br_d" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#0050aa;fontColor=#0050aa;fontStyle=1;fontSize=11;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="od_branch" target="od_d_hdr" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_br_s" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#aa5000;fontColor=#aa5000;fontStyle=1;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="od_branch" target="od_sc_hdr" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_dhd1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_d_hdr" target="od_d1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_d12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_d1" target="od_d2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_d23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_d2" target="od_d3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_d34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_d3" target="od_d4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_shd1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_sc_hdr" target="od_sc1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_s12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_sc1" target="od_sc2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_s23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_sc2" target="od_sc3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_s34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_sc3" target="od_sc4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_d_out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#82b366;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="od_d4" target="od_out_hdr" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_s_out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#82b366;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="od_sc4" target="od_out_hdr" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="od_e_outh_out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" parent="1" source="od_out_hdr" target="od_out" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

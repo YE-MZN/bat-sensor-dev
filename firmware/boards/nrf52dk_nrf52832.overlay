@@ -1,0 +1,30 @@
+&spi1 {
+    status = "okay";
+    pinctrl-0 = <&spi1_default>;
+    pinctrl-1 = <&spi1_sleep>;
+    pinctrl-names = "default", "sleep";
+};
+
+&pinctrl {
+    spi1_default: spi1_default {
+    };
+
+    spi1_sleep: spi1_sleep {
+    };
+};
+
+//
+// Disable unused features
+//
+
+&nfct {
+    status = "disabled";
+};
+
+// 電源回路でDCDCを無効にしてLDOのみを使うようにする。
+// 物理的にデバイスにはDCDC向けのチップが搭載されていないため、
+// DCDCが有効な場合、デバイスが起動せず、SWD接続を含めて
+// 動作しなくなるので注意すること。
+&reg {
+    regulator-initial-mode = <NRF5X_REG_MODE_LDO>;
+};

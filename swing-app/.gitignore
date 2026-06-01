@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+.conda/
+
+# Data (real sensor data should not be committed)
+data/
+docs/data/
+
+# Logs
+logs/
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE (keep .vscode/launch.json and tasks.json)
+.vscode/settings.json
+
+# Exports / generated
+*.gif
+*.html
+!docs/**/*.md
+
+# Environment
+.env
+.env.*

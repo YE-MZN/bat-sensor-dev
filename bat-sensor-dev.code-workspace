@@ -1,0 +1,18 @@
+{
+	"folders": [
+		{
+			"name": "firmware",
+			"path": "firmware"
+		},
+		{
+			"name": "swing-app",
+			"path": "swing-app"
+		}
+	],
+	"settings": {
+		"files.exclude": {
+			"**/__pycache__": true,
+			"**/.venv": true
+		}
+	}
+}

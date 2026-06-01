@@ -1,0 +1,30 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Premo Streamlit",
+			"type": "shell",
+			"command": "${command:python.interpreterPath}",
+			"args": [
+				"-m",
+				"streamlit",
+				"run",
+				"app.py"
+			],
+			"isBackground": true,
+			"group": "build"
+		},
+		{
+			"label": "PyCompile quick check",
+			"type": "shell",
+			"command": "${command:python.interpreterPath}",
+			"args": [
+				"-m",
+				"py_compile",
+				"app.py",
+				"components/phase_chart.py"
+			],
+			"isBackground": false
+		}
+	]
+}

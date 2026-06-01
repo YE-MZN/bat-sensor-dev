@@ -1,0 +1,15 @@
+# editors
+*.swp
+*~
+.vscode
+.DS_Store
+
+# build
+/build*/
+custom_key_dir/custom_priv.pem
+
+# JLink debug scripts
+*.jlink
+
+# RTT diagnostic logs
+sensor_diag_rtt*.txt

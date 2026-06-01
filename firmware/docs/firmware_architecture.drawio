@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  firmware_architecture.drawio
+  ファームウェア アーキテクチャ図
+  ページサイズ: 2400 x 1600 (A2横相当)
+  レイアウト方針:
+    - 4つの水平レーン (アプリ / BLEサービス / ドライバ / プラットフォーム)
+    - 各ノード: 幅 290px・高さ 90px に統一 (テキストがはみ出さない最小サイズ)
+    - フォントサイズ: タイトル行 12pt + 本文 11pt
+    - 実線矢印 = 主要制御フロー / 破線矢印 = 任意・参照パス
+-->
+<mxGraphModel dx="1680" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1600" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+
+    <!-- ========== タイトル ========== -->
+    <mxCell id="title" value="ファームウェア アーキテクチャ（現行実装）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="400" y="20" width="1400" height="44" as="geometry" />
+    </mxCell>
+
+    <!-- ========== レーン背景 ========== -->
+    <!-- Layer 1: アプリ制御層 (y=80~210) -->
+    <mxCell id="lane_app_bg" value="" style="swimlane;startSize=0;fillColor=#dae8fc;strokeColor=#6c8ebf;opacity=25;rounded=0;" vertex="1" parent="1">
+      <mxGeometry x="30" y="80" width="2340" height="150" as="geometry" />
+    </mxCell>
+    <mxCell id="lane_app_label" value="① アプリ制御層" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="42" y="88" width="200" height="26" as="geometry" />
+    </mxCell>
+
+    <!-- Layer 2: BLE/イベントサービス層 (y=250~480) -->
+    <mxCell id="lane_svc_bg" value="" style="swimlane;startSize=0;fillColor=#d5e8d4;strokeColor=#82b366;opacity=25;rounded=0;" vertex="1" parent="1">
+      <mxGeometry x="30" y="250" width="2340" height="240" as="geometry" />
+    </mxCell>
+    <mxCell id="lane_svc_label" value="② BLE / イベントサービス層  ( src/ble.c )" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="42" y="258" width="400" height="26" as="geometry" />
+    </mxCell>
+
+    <!-- Layer 3: ドライバ層 (y=520~660) -->
+    <mxCell id="lane_drv_bg" value="" style="swimlane;startSize=0;fillColor=#fff2cc;strokeColor=#d6b656;opacity=30;rounded=0;" vertex="1" parent="1">
+      <mxGeometry x="30" y="520" width="2340" height="200" as="geometry" />
+    </mxCell>
+    <mxCell id="lane_drv_label" value="③ デバイス / ドライバ層" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="42" y="528" width="260" height="26" as="geometry" />
+    </mxCell>
+
+    <!-- Layer 4: プラットフォーム層 (y=750~880) -->
+    <mxCell id="lane_plat_bg" value="" style="swimlane;startSize=0;fillColor=#f8cecc;strokeColor=#b85450;opacity=25;rounded=0;" vertex="1" parent="1">
+      <mxGeometry x="30" y="750" width="2340" height="160" as="geometry" />
+    </mxCell>
+    <mxCell id="lane_plat_label" value="④ Zephyr / Nordic プラットフォーム層" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="42" y="758" width="340" height="26" as="geometry" />
+    </mxCell>
+
+    <!-- ========== 外部ノード (ホストアプリ) ========== -->
+    <mxCell id="ext_host" value="&lt;b&gt;ホストアプリ&lt;/b&gt;&#xa;Streamlit / BLE Central&#xa;notify 受信 / NUS RX 送信" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="2020" y="330" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <!-- ========== ① アプリ制御層 ========== -->
+    <mxCell id="app_main" value="&lt;b&gt;src / main.c&lt;/b&gt;&#xa;起動オーケストレーション&#xa;SPI・センサ・BLE 開始・異常停止" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="60" y="110" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="app_led" value="&lt;b&gt;boot_indicator.c&lt;/b&gt;&#xa;LED3 状態スレッド&#xa;booting / ready / connected / error" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="410" y="110" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="app_error" value="&lt;b&gt;stop_with_error()&lt;/b&gt;&#xa;エラーログ出力&#xa;LEDエラーコード点滅 → 停止" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="760" y="110" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="app_note" value="&lt;b&gt;🔖 現行方針メモ&lt;/b&gt;&#xa;・H3LIS 初期化は通常スキップ&#xa;・加速度源は IMU (LSM6DSV) を優先&#xa;・MMC5983: I2C bit-bang / nRF54L のみ / 50 Hz" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1110" y="100" width="320" height="110" as="geometry" />
+    </mxCell>
+
+    <!-- ========== ② BLE/イベントサービス層 ========== -->
+    <!-- 上段 (y=290) : BLE セットアップ / 接続管理 / swing_start / 手動トリガ -->
+    <mxCell id="svc_setup" value="&lt;b&gt;nus_setup()&lt;/b&gt;&#xa;bt_enable / bt_nus_init&#xa;sensing_work・event_send_work 初期化" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="60" y="290" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="svc_conn" value="&lt;b&gt;接続・広告管理&lt;/b&gt;&#xa;bt_ready_cb / connected_cb&#xa;NUS notify 状態・MTU・接続間隔" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="410" y="290" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="svc_start" value="&lt;b&gt;swing_start()&lt;/b&gt;&#xa;バッファ初期化・SPI/IMU wakeup&#xa;MMC5983 wakeup (nRF54L のみ)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="760" y="290" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="svc_manual" value="&lt;b&gt;手動トリガ入力&lt;/b&gt;&#xa;nus_received_cb()&#xa;manual_trigger_pending = true" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1690" y="290" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <!-- 下段 (y=390) : サンプリング / リングバッファ / トリガ判定 / 送信 -->
+    <mxCell id="svc_sample" value="&lt;b&gt;サンプリング実行&lt;/b&gt;&#xa;k_timer + sensing_work (k_work)&#xa;960 Hz / 地磁気 50 Hz (19 spl/read)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="60" y="390" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="svc_ring" value="&lt;b&gt;リングバッファ&lt;/b&gt;&#xa;ble_frame_t [ 1152 ]&#xa;Pre 960 frames + Post 192 frames" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="410" y="385" width="290" height="100" as="geometry" />
+    </mxCell>
+
+    <mxCell id="svc_trigger" value="&lt;b&gt;トリガ判定ステートマシン&lt;/b&gt;&#xa;armed → post_trigger → cooldown&#xa;HP エネルギー: accel 候補 + gyro 確認" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="760" y="390" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="svc_send" value="&lt;b&gt;イベント送信&lt;/b&gt;&#xa;event_send_work → send_thread&#xa;ble_header_t + ble_frame_t[] を NUS 分割送信" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1110" y="390" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <!-- ========== ③ ドライバ層 ========== -->
+    <mxCell id="drv_spi" value="&lt;b&gt;src / spi.c&lt;/b&gt;&#xa;nrfx_spim ラッパー&#xa;CS 制御 + transfer / read / write" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="60" y="565" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="drv_imu" value="&lt;b&gt;src / iam20380.c&lt;/b&gt;&#xa;LSM6DSV: 960 Hz, ±16g, ±4000 dps&#xa;accel / gyro 読出し + all-zero リカバリ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="410" y="565" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="drv_mag" value="&lt;b&gt;src / mmc5983.c&lt;/b&gt;&#xa;地磁気読出し（前回完了サンプル方式）&#xa;連続失敗時はサービス層が無効化" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="760" y="565" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="drv_h3" value="&lt;b&gt;src / h3lis331dl.c&lt;/b&gt;&#xa;外付け高 G 加速度センサ&#xa;現行通常パスでは任意扱い（破線）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;verticalAlign=middle;strokeDasharray=6 3;" vertex="1" parent="1">
+      <mxGeometry x="1110" y="565" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="drv_uicr" value="&lt;b&gt;src / uicr.c&lt;/b&gt;&#xa;CUSTOMER / OTP 読出し&#xa;BLE デバイス名 suffix ( _NNN ) に付加" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1460" y="565" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="drv_pins" value="&lt;b&gt;src / gpio_pins.h&lt;/b&gt;&#xa;nRF52 / nRF54L ピンマップ切替&#xa;SPIM インスタンス / CS / SCK / MISO / MOSI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1810" y="565" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <!-- ========== ④ プラットフォーム層 ========== -->
+    <mxCell id="plat_kernel" value="&lt;b&gt;Zephyr Kernel&lt;/b&gt;&#xa;k_timer / k_work / k_thread&#xa;k_sleep / k_uptime_get" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="60" y="790" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="plat_ble" value="&lt;b&gt;Zephyr Bluetooth Stack&lt;/b&gt;&#xa;bt_enable / bt_conn_cb&#xa;bt_nus_send / bt_set_name" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="410" y="790" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="plat_nrfx" value="&lt;b&gt;nrfx + HAL&lt;/b&gt;&#xa;nrfx_spim / nrf_gpio&#xa;NRF_UICR レジスタアクセス" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="760" y="790" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="plat_hw" value="&lt;b&gt;ボード / 実ハードウェア&lt;/b&gt;&#xa;nRF52 or nRF54L SoC&#xa;IMU / MMC5983 / (H3LIS331DL) / LED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1110" y="790" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <mxCell id="plat_rtt" value="&lt;b&gt;SEGGER RTT / Zephyr LOG&lt;/b&gt;&#xa;起動・送信・センサ異常の&#xa;デバッグログ出力" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1460" y="790" width="290" height="90" as="geometry" />
+    </mxCell>
+
+    <!-- ========== 注釈ボックス ========== -->
+    <mxCell id="annot_consts" value="&lt;b&gt;📋 イベント系主要定数 ( ble.h )&lt;/b&gt;&#xa;Sampling : 960 Hz (accel / gyro)&#xa;地磁気更新 : 50 Hz (19 spl/read)&#xa;Pre-trigger : 1000 ms → 960 frames&#xa;Post-trigger : 200 ms → 192 frames&#xa;Cooldown : 500 ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#f9a825;fontSize=11;align=left;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1810" y="100" width="280" height="120" as="geometry" />
+    </mxCell>
+
+    <mxCell id="annot_payload" value="&lt;b&gt;📦 NUS ペイロード構成&lt;/b&gt;&#xa;① ble_header_t 28 B&#xa;  (magic / length / event_seq / metadata)&#xa;② ble_frame_t[] 可変長&#xa;  accel×3 + gyro×3 + mag×3 (int16)&#xa;  mag: 50 Hz更新 / I2C bit-bang" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#f9a825;fontSize=11;align=left;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1810" y="385" width="280" height="120" as="geometry" />
+    </mxCell>
+
+    <!-- ========== エッジ (制御フロー / データフロー) ========== -->
+    <!-- アプリ → サービス -->
+    <mxCell id="e_main_setup" value="初期化" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="app_main" target="svc_setup">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_main_start" value="イベント開始" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="app_main" target="svc_start">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_main_led" value="状態通知" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" parent="1" source="app_main" target="app_led">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_main_error" value="異常時" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" parent="1" source="app_main" target="app_error">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- nus_setup → 接続管理 -->
+    <mxCell id="e_setup_conn" value="bt_ready / conn_cb" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" parent="1" source="svc_setup" target="svc_conn">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <!-- swing_start → サンプリング -->
+    <mxCell id="e_start_sample" value="タイマー起動" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="svc_start" target="svc_sample">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <!-- サンプリング → リングバッファ -->
+    <mxCell id="e_sample_ring" value="フレーム書込" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" parent="1" source="svc_sample" target="svc_ring">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <!-- サンプリング → トリガ判定 -->
+    <mxCell id="e_sample_trigger" value="HP エネルギー評価" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" parent="1" source="svc_sample" target="svc_trigger">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <!-- リングバッファ → トリガ判定 (Pre-trigger 参照) -->
+    <mxCell id="e_ring_trigger" value="Pre-trigger 参照" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" parent="1" source="svc_ring" target="svc_trigger">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <!-- リングバッファ → 送信 (1152フレーム抽出) -->
+    <mxCell id="e_ring_send" value="1152 frames コピー" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" parent="1" source="svc_ring" target="svc_send">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="555" y="500" />
+          <mxPoint x="1255" y="500" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <!-- トリガ判定 → 送信 -->
+    <mxCell id="e_trigger_send" value="イベント確定 / work submit" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;fontStyle=1;strokeColor=#b85450;" edge="1" parent="1" source="svc_trigger" target="svc_send">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <!-- 手動トリガ → トリガ判定 -->
+    <mxCell id="e_manual_trigger" value="manual_trigger_pending" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" parent="1" source="svc_manual" target="svc_trigger">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <!-- ホスト → 手動トリガ -->
+    <mxCell id="e_host_rx" value="NUS RX (手動トリガ)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" parent="1" source="ext_host" target="svc_manual">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- サービス → ドライバ -->
+    <mxCell id="e_sample_imu" value="accel / gyro 読出し" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="svc_sample" target="drv_imu">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_sample_mag" value="mag 読出し (nRF54L)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="svc_sample" target="drv_mag">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_setup_uicr" value="デバイス番号参照" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="svc_setup" target="drv_uicr">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- ドライバ → SPI -->
+    <mxCell id="e_imu_spi" value="SPI" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" parent="1" source="drv_imu" target="drv_spi">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_mag_spi" value="I2C bit-bang&#xa;(SCK=SCL / MOSI=SDA)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;strokeColor=#0066CC;fontColor=#0066CC;" edge="1" parent="1" source="drv_mag" target="plat_nrfx">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_mag_spim_mgr" value="SPIM &#x505C;&#x6B62;/&#x518D;&#x958B;" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;strokeColor=#999999;fontColor=#666666;" edge="1" parent="1" source="drv_mag" target="drv_spi">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_h3_spi" value="SPI (任意)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" parent="1" source="drv_h3" target="drv_spi">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_pins_spi" value="ピン定義参照" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" parent="1" source="drv_pins" target="drv_spi">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- アプリ → SPI (初期化) -->
+    <mxCell id="e_main_spi" value="spi_setup / wakeup" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="app_main" target="drv_spi">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- ドライバ → プラットフォーム -->
+    <mxCell id="e_spi_nrfx" value="nrfx_spim" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="drv_spi" target="plat_nrfx">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_uicr_nrfx" value="UICR アクセス" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="drv_uicr" target="plat_nrfx">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- サービス → プラットフォーム -->
+    <mxCell id="e_setup_ble" value="Bluetooth API" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="svc_setup" target="plat_ble">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_send_ble" value="bt_nus_send" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="svc_send" target="plat_ble">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_sample_kernel" value="k_timer / k_work" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="svc_sample" target="plat_kernel">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_send_kernel" value="k_thread" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="svc_send" target="plat_kernel">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_led_kernel" value="indicator thread" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="app_led" target="plat_kernel">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- プラットフォーム → ハード -->
+    <mxCell id="e_nrfx_hw" value="GPIO / SPI バス" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" parent="1" source="plat_nrfx" target="plat_hw">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_ble_hw" value="無線リンク" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" parent="1" source="plat_ble" target="plat_hw">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- BLE Stack → ホスト -->
+    <mxCell id="e_ble_host" value="NUS notify (header + payload)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;fontStyle=1;strokeColor=#b85450;" edge="1" parent="1" source="plat_ble" target="ext_host">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="555" y="950" />
+          <mxPoint x="2165" y="950" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- RTT ログ (app_main から plat_rtt への参照線) -->
+    <mxCell id="e_main_rtt" value="LOG_INF / ERR" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" parent="1" source="app_main" target="plat_rtt">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="205" y="970" />
+          <mxPoint x="1605" y="970" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+  </root>
+</mxGraphModel>
